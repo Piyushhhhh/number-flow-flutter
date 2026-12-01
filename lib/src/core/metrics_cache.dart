@@ -5,10 +5,12 @@ class MetricsCacheKey {
   const MetricsCacheKey({
     required this.glyph,
     required this.textStyle,
+    this.textScaler = TextScaler.noScaling,
   });
 
   final String glyph;
   final TextStyle textStyle;
+  final TextScaler textScaler;
 
   @override
   bool operator ==(Object other) =>
@@ -16,10 +18,11 @@ class MetricsCacheKey {
       other is MetricsCacheKey &&
           runtimeType == other.runtimeType &&
           glyph == other.glyph &&
-          textStyle == other.textStyle;
+          textStyle == other.textStyle &&
+          textScaler == other.textScaler;
 
   @override
-  int get hashCode => glyph.hashCode ^ textStyle.hashCode;
+  int get hashCode => glyph.hashCode ^ textStyle.hashCode ^ textScaler.hashCode;
 }
 
 /// Cached text metrics for a specific glyph and style
@@ -46,8 +49,16 @@ class TextMetricsCache {
   static const int _maxCacheSize = 1000;
 
   /// Get cached metrics for a glyph and style, or measure and cache if not present
-  CachedTextMetrics getMetrics(String glyph, TextStyle textStyle) {
-    final key = MetricsCacheKey(glyph: glyph, textStyle: textStyle);
+  CachedTextMetrics getMetrics(
+    String glyph,
+    TextStyle textStyle, {
+    TextScaler textScaler = TextScaler.noScaling,
+  }) {
+    final key = MetricsCacheKey(
+      glyph: glyph,
+      textStyle: textStyle,
+      textScaler: textScaler,
+    );
 
     // Return cached metrics if available
     if (_cache.containsKey(key)) {
@@ -60,16 +71,21 @@ class TextMetricsCache {
     }
 
     // Measure and cache the metrics
-    final metrics = _measureText(glyph, textStyle);
+    final metrics = _measureText(glyph, textStyle, textScaler);
     _cache[key] = metrics;
     return metrics;
   }
 
   /// Measure text using TextPainter
-  CachedTextMetrics _measureText(String glyph, TextStyle textStyle) {
+  CachedTextMetrics _measureText(
+    String glyph,
+    TextStyle textStyle,
+    TextScaler textScaler,
+  ) {
     final textPainter = TextPainter(
       text: TextSpan(text: glyph, style: textStyle),
       textDirection: TextDirection.ltr,
+      textScaler: textScaler,
     );
     textPainter.layout();
 

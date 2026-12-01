@@ -30,39 +30,46 @@ class GlyphStack extends StatelessWidget {
   final NumberFlowAnimation animationStyle;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) => _buildAnimatedGlyph(),
-      );
+  Widget build(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) => _buildAnimatedGlyph(textScaler),
+    );
+  }
 
-  Widget _buildAnimatedGlyph() {
+  Widget _buildAnimatedGlyph(TextScaler textScaler) {
     final oldValue = oldGlyph;
     final newValue = newGlyph;
     final progress = animation.value.clamp(0.0, 1.0).toDouble();
 
     if (oldValue == newValue) {
-      return _buildStaticGlyph(newValue ?? '');
+      return _buildStaticGlyph(newValue ?? '', textScaler);
     }
     if (oldValue == null) {
-      return _buildInsertion(newValue!, progress);
+      return _buildInsertion(newValue!, progress, textScaler);
     }
     if (newValue == null) {
-      return _buildDeletion(oldValue, progress);
+      return _buildDeletion(oldValue, progress, textScaler);
     }
 
-    return _buildReplacement(oldValue, newValue, progress);
+    return _buildReplacement(oldValue, newValue, progress, textScaler);
   }
 
-  Widget _buildStaticGlyph(String glyph) => SizedBox(
-        width: _getGlyphWidth(glyph),
+  Widget _buildStaticGlyph(String glyph, TextScaler textScaler) => SizedBox(
+        width: _getGlyphWidth(glyph, textScaler),
         child: Align(
           alignment: Alignment.center,
-          child: Text(glyph, style: textStyle),
+          child: Text(glyph, style: textStyle, textScaler: textScaler),
         ),
       );
 
-  Widget _buildInsertion(String glyph, double progress) {
-    final height = _getGlyphHeight(glyph);
+  Widget _buildInsertion(
+    String glyph,
+    double progress,
+    TextScaler textScaler,
+  ) {
+    final height = _getGlyphHeight(glyph, textScaler);
     final offset = animationStyle == NumberFlowAnimation.slide
         ? Offset(0, height * (1 - progress))
         : Offset.zero;
@@ -75,16 +82,20 @@ class GlyphStack extends StatelessWidget {
           opacity: progress,
           child: Transform.translate(
             offset: offset,
-            child: Text(glyph, style: textStyle),
+            child: Text(glyph, style: textStyle, textScaler: textScaler),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildDeletion(String glyph, double progress) {
+  Widget _buildDeletion(
+    String glyph,
+    double progress,
+    TextScaler textScaler,
+  ) {
     final remaining = 1 - progress;
-    final height = _getGlyphHeight(glyph);
+    final height = _getGlyphHeight(glyph, textScaler);
     final offset = animationStyle == NumberFlowAnimation.slide
         ? Offset(0, -height * progress)
         : Offset.zero;
@@ -97,7 +108,7 @@ class GlyphStack extends StatelessWidget {
           opacity: remaining,
           child: Transform.translate(
             offset: offset,
-            child: Text(glyph, style: textStyle),
+            child: Text(glyph, style: textStyle, textScaler: textScaler),
           ),
         ),
       ),
@@ -108,9 +119,10 @@ class GlyphStack extends StatelessWidget {
     String oldValue,
     String newValue,
     double progress,
+    TextScaler textScaler,
   ) {
-    final oldSize = _getGlyphSize(oldValue);
-    final newSize = _getGlyphSize(newValue);
+    final oldSize = _getGlyphSize(oldValue, textScaler);
+    final newSize = _getGlyphSize(newValue, textScaler);
     final width = oldSize.width + (newSize.width - oldSize.width) * progress;
     final height =
         oldSize.height > newSize.height ? oldSize.height : newSize.height;
@@ -127,7 +139,7 @@ class GlyphStack extends StatelessWidget {
               opacity: slide ? 1 : 1 - progress,
               child: Transform.translate(
                 offset: slide ? Offset(0, -height * progress) : Offset.zero,
-                child: Text(oldValue, style: textStyle),
+                child: Text(oldValue, style: textStyle, textScaler: textScaler),
               ),
             ),
             Opacity(
@@ -135,7 +147,7 @@ class GlyphStack extends StatelessWidget {
               child: Transform.translate(
                 offset:
                     slide ? Offset(0, height * (1 - progress)) : Offset.zero,
-                child: Text(newValue, style: textStyle),
+                child: Text(newValue, style: textStyle, textScaler: textScaler),
               ),
             ),
           ],
@@ -144,10 +156,13 @@ class GlyphStack extends StatelessWidget {
     );
   }
 
-  Size _getGlyphSize(String glyph) =>
-      TextMetricsCache().getMetrics(glyph, textStyle).size;
+  Size _getGlyphSize(String glyph, TextScaler textScaler) => TextMetricsCache()
+      .getMetrics(glyph, textStyle, textScaler: textScaler)
+      .size;
 
-  double _getGlyphWidth(String glyph) => _getGlyphSize(glyph).width;
+  double _getGlyphWidth(String glyph, TextScaler textScaler) =>
+      _getGlyphSize(glyph, textScaler).width;
 
-  double _getGlyphHeight(String glyph) => _getGlyphSize(glyph).height;
+  double _getGlyphHeight(String glyph, TextScaler textScaler) =>
+      _getGlyphSize(glyph, textScaler).height;
 }
