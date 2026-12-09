@@ -5,13 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-09
 
 ### Fixed
-- `NumberFlow` no longer changes height during transitions when the device text scale is not 1.0, so content below it stops jumping. Glyphs are now measured with the same `TextScaler` used to paint them, which also fixes the width at scales other than 1.0 (#4)
+- Fixed layout jumps and incorrect glyph widths during number transitions when device text scaling is enabled ([#4](https://github.com/Piyushhhhh/number-flow-flutter/issues/4), [#5](https://github.com/Piyushhhhh/number-flow-flutter/pull/5)).
 
 ### Changed
-- Raised the minimum Flutter version to 3.16 (and Dart SDK to 3.2), the first stable release with `TextScaler`
+- Raised the minimum SDK versions to Flutter 3.16 and Dart 3.2 to support `TextScaler`.
+- Expanded `intl` compatibility to include the versions used by `flutter_localizations` on Flutter 3.16 and newer releases.
 
 ## [0.1.1] - 2026-11-23
 
@@ -82,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Upcoming Features (Roadmap)
 
-### [0.2.0] - Planned
+### Animation, formatting, and accessibility
 - **New Animation Styles**: Bounce, elastic, and scale animations
 - **Enhanced Formatting**: Custom number patterns and separators
 - **Theme Integration**: Better Material 3 and Cupertino theme support
@@ -99,6 +100,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## Migration Guides
+
+### From 0.1.x to 0.2.0
+
+Upgrade to Flutter 3.16 or later (Dart 3.2 or later). `NumberFlow` calls need no changes. If you use an older Flutter SDK, keep `flutter_number_flow: ^0.1.1`.
 
 ### From 0.x.x to 0.1.0
 This is the initial release, no migration needed.

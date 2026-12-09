@@ -16,7 +16,7 @@ A beautiful Flutter widget that animates number changes with smooth, customizabl
 - ⚡ **High Performance**: Optimized with text metrics caching and tabular figures for consistent layout
 - 🎛️ **Group Synchronization**: Synchronize animations across multiple NumberFlow widgets
 - 🎮 **Manual Control**: Drive animations manually with scrub progress for timeline controls
-- ♿ **Accessibility**: Proper semantics support for screen readers
+- ♿ **Accessibility**: Screen reader semantics and support for system text scaling
 - 🎭 **Customizable**: Full control over text styles, animation duration, and curves
 - 📱 **Material 3**: Built with Material Design 3 principles
 
@@ -45,11 +45,14 @@ Try the [interactive web demo](https://flutter_number_flow_demo.web.app) to see 
 
 ### Installation
 
+Version `0.2.0` requires Flutter 3.16 or later with Dart 3.2 or later.
+For older Flutter SDKs, use the `0.1.x` series (`^0.1.1`).
+
 Add `flutter_number_flow` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_number_flow: ^0.1.1
+  flutter_number_flow: ^0.2.0
 ```
 
 Then run:
