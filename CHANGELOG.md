@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- `NumberFlow` no longer changes height during transitions when the device text scale is not 1.0, so content below it stops jumping. Glyphs are now measured with the same `TextScaler` used to paint them, which also fixes the width at scales other than 1.0 (#4)
+
+### Changed
+- Raised the minimum Flutter version to 3.16 (and Dart SDK to 3.2), the first stable release with `TextScaler`
+
 ## [0.1.1] - 2026-11-23
 
 ### Fixed
